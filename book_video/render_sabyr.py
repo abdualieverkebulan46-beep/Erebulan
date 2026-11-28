@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-«Ерлер бар» (Мұхаммеджан Тазабек) — «Тоқаевтың сабырлығының ар жағында не бар?»
+«Ерлер бар» (Мұхамеджан Тазабек) — «Тоқаевтың сабырлығының ар жағында не бар?»
 Instagram Reels үшін 9:16 анимациялық ролик: субтитрлер + процедуралық анимация + синтезделген музыка.
 
 Іске қосу:
@@ -43,7 +43,7 @@ PHOTO_CREDIT = "Фото: ҚР Президентінің баспасөз қы�
 
 # ---------------------------------------------------------------- мәтін (сценарий)
 SEGMENTS = [
-    ("intro", "Сәлем, достар! Бүгін біз Мұхаммеджан Тазабек ағамыздың «Ерлер бар» кітабын талдайтын боламыз."),
+    ("intro", "Сәлем, достар! Бүгін біз Мұхамеджан Тазабек ағамыздың «Ерлер бар» кітабын талдайтын боламыз."),
     ("topic", "Кітаптың ішінен біз таңдаған тақырып — «Тоқаевтың сабырлығының ар жағында не бар?»"),
     ("hourglass", "Ер азаматтың үлкен қасиеттерінің бірі — күте білу. Істің сәтін күту — әрекетсіздік емес."),
     ("list", "Асықпай жүріп өзіңді жоғалтпау, нәтиже кешіккенде күйіп-піспеу, алдыңнан біреу озып кеткенде "
@@ -228,28 +228,28 @@ def build_assets():
     A["glow_white"] = glow_sprite(300, (255, 250, 230), power=1.6)
     A["mote"] = glow_sprite(10, (255, 220, 140), power=1.5)
 
-    # кітап мұқабасы
-    bw, bh = 520, 740
+    # кітап мұқабасы (автордың берген суреті)
+    cover = Image.open(os.path.join(ASSETS, "erler_bar_cover.jpg")).convert("RGB")
+    bw = 520
+    bh = int(bw * cover.height / cover.width)
     book = Image.new("RGBA", (bw + 120, bh + 120), (0, 0, 0, 0))
-    sh = shadow_for(bw + 24, bh, 10, blur=18, alpha=90, pad=40)
-    book.alpha_composite(sh, (22, 40))
+    book.alpha_composite(shadow_for(bw + 24, bh, 10, blur=18, alpha=95, pad=40), (22, 40))
     bd = ImageDraw.Draw(book)
     ox, oy = 50, 50
-    bd.rounded_rectangle([ox + 14, oy + 8, ox + bw + 16, oy + bh - 4], 8, fill=(246, 238, 220))  # беттер
+    bd.rounded_rectangle([ox + 14, oy + 8, ox + bw + 16, oy + bh - 4], 8, fill=(246, 238, 220, 255))  # беттер
     for k in range(6):
-        bd.line([(ox + bw + 4 + k * 2, oy + 16), (ox + bw + 4 + k * 2, oy + bh - 12)], fill=(220, 208, 184), width=1)
-    cov = vgrad(bw, bh, (34, 52, 88), (20, 30, 54))
-    book.paste(cov, (ox, oy), round_mask(bw, bh, 10))
-    bd.rectangle([ox, oy, ox + 22, oy + bh], fill=(16, 24, 44))
-    bd.rounded_rectangle([ox + 44, oy + 30, ox + bw - 26, oy + bh - 30], 6, outline=GOLD, width=3)
-    bd.rounded_rectangle([ox + 54, oy + 40, ox + bw - 36, oy + bh - 40], 4, outline=rgba(GOLD, 0.5), width=1)
-    cx = ox + (bw + 22) // 2
-    ram_horn(bd, cx, oy + 150, 60, GOLD, w=4)
-    text_c(bd, (cx, oy + 330), "ЕРЛЕР", F(SERIF_B, 86), GOLD_L)
-    text_c(bd, (cx, oy + 430), "БАР", F(SERIF_B, 86), GOLD_L)
-    ornament_line(bd, cx, oy + 515, 150, GOLD)
-    text_c(bd, (cx, oy + 590), "Мұхаммеджан", F(SERIF, 34), CREAM)
-    text_c(bd, (cx, oy + 635), "Тазабек", F(SERIF, 34), CREAM)
+        bd.line([(ox + bw + 4 + k * 2, oy + 16), (ox + bw + 4 + k * 2, oy + bh - 12)], fill=(220, 208, 184, 255), width=1)
+    cov = cover.resize((bw, bh), Image.LANCZOS).convert("RGBA")
+    # түптеме жағындағы көлеңке және жылтыр
+    g = np.zeros((bh, bw, 4), np.uint8)
+    xs = np.arange(bw)
+    g[..., 3] = np.clip(90 * np.exp(-xs / 10.0) + 40 * np.exp(-((xs - 26) / 6.0) ** 2), 0, 255)[None, :]
+    cov.alpha_composite(Image.fromarray(g, "RGBA"))
+    hl = np.zeros((bh, bw, 4), np.uint8)
+    hl[..., :3] = 255
+    hl[..., 3] = np.clip(35 * np.exp(-((xs - 34) / 5.0) ** 2), 0, 255)[None, :]
+    cov.alpha_composite(Image.fromarray(hl, "RGBA"))
+    book.paste(cov, (ox, oy), round_mask(bw, bh, 8))
     A["book"] = book
 
     # Тоқаевтың суреті
@@ -268,7 +268,7 @@ def build_assets():
     hd = Image.new("RGBA", (W, 170), (0, 0, 0, 0))
     hdd = ImageDraw.Draw(hd)
     text_c(hdd, (W // 2, 62), "«ЕРЛЕР БАР»", F(SERIF_B, 46), GOLD)
-    text_c(hdd, (W // 2, 112), "Мұхаммеджан Тазабек", F(SERIF, 32), NAVY_L)
+    text_c(hdd, (W // 2, 112), "Мұхамеджан Тазабек", F(SERIF, 32), NAVY_L)
     ornament_line(hdd, W // 2, 150, 200, GOLD, a=0.8, w=2)
     A["header"] = hd
 
@@ -670,18 +670,18 @@ def sc_sunrise(L, d, t, dur):
 
 def sc_outro(L, d, t, dur):
     k = ease(t / 1.0)
-    draw_rays(L, W / 2, 620, 1300, t * 6, a=k)
+    draw_rays(L, W / 2, 590, 1500, t * 6, a=k)
     b = A["book"]
-    s = 0.66
+    s = 0.84 + 0.04 * ease(t / dur)
     bb = b.resize((int(b.width * s), int(b.height * s)), Image.BILINEAR)
-    paste(L, fade(bb, k), W / 2 - bb.width / 2, 640 - bb.height / 2 + 6 * math.sin(t * 1.4))
+    paste(L, fade(bb, k), W / 2 - bb.width / 2, 590 - bb.height / 2 + 6 * math.sin(t * 1.4))
     f = F(SERIF_B, 64)
     for i, ln in enumerate(["Сабыр — уақытыңа", "лайық адам болу"]):
         kk = ease((t - 0.8 - i * 0.3) / 0.8)
         text_c(d, (W / 2, 1120 + i * 90), ln, f, NAVY if i == 0 else GOLD, a=kk)
     kk = ease((t - 1.8) / 0.8)
     ornament_line(d, W / 2, 1290, 240, GOLD, a=kk)
-    text_c(d, (W / 2, 1370), "«Ерлер бар» — Мұхаммеджан Тазабек", F(SERIF, 40), NAVY_L, a=kk)
+    text_c(d, (W / 2, 1370), "«Ерлер бар» — Мұхамеджан Тазабек", F(SERIF, 40), NAVY_L, a=kk)
     text_c(d, (W / 2, 1440), "Кітапты толық оқып шығыңыз!", F(SANS_B, 40), GOLD, a=ease((t - 2.4) / 0.8))
     text_c(d, (W / 2, 1830), PHOTO_CREDIT, F(SANS, 22), NAVY_L, a=0.7 * kk)
 
